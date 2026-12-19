@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Interview RAG Assistant</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f7f8fa; color: #1f2937; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    textarea, input { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; margin: 8px 0 12px; font-size: 14px; }
+    button { background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    button:hover { background: #1d4ed8; }
+    #answer { white-space: pre-wrap; background: #f3f4f6; padding: 14px; border-radius: 8px; margin-top: 12px; }
+    .status { font-size: 13px; color: #059669; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>CV Interview RAG Assistant</h1>
+
+  <div class="card">
+    <h2>1. Upload CV Text</h2>
+    <textarea id="cvText" rows="5" placeholder="Paste your CV text here..."></textarea>
+    <button onclick="uploadCV()">Upload CV</button>
+    <div id="uploadStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. Ask an Interview Question</h2>
+    <input id="question" type="text" placeholder="e.g. What backend and AI skills does Ali have?" />
+    <button onclick="askCV()">Ask Assistant</button>
+    <div id="answer">Your answer will appear here.</div>
+  </div>
+
+  <script>
+    async function uploadCV() {
+      const text = document.getElementById("cvText").value
+      const status = document.getElementById("uploadStatus")
+      status.textContent = "Uploading..."
+
+      const res = await fetch("/upload-cv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      })
+      const data = await res.json()
+      status.textContent = res.ok ? `Saved ${data.totalChunks} chunks.` : data.error
+    }
+
+    async function askCV() {
+      const question = document.getElementById("question").value
+      const answerBox = document.getElementById("answer")
+      answerBox.textContent = "Thinking..."
+
+      const res = await fetch("/ask-cv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      })
+      const data = await res.json()
+      answerBox.textContent = res.ok ? data.answer : data.error
+    }
+  </script>
+</body>
+</html>
