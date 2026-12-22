@@ -13,16 +13,25 @@
     button:hover { background: #1d4ed8; }
     #answer { white-space: pre-wrap; background: #f3f4f6; padding: 14px; border-radius: 8px; margin-top: 12px; }
     .status { font-size: 13px; color: #059669; margin-top: 8px; }
+    .status.error { color: #dc2626; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 20px 0; }
   </style>
 </head>
 <body>
   <h1>CV Interview RAG Assistant</h1>
 
   <div class="card">
-    <h2>1. Upload CV Text</h2>
+    <h2>1. Upload Your CV</h2>
+    <label for="cvText">Paste text</label>
     <textarea id="cvText" rows="5" placeholder="Paste your CV text here..."></textarea>
     <button onclick="uploadCV()">Upload CV</button>
     <div id="uploadStatus" class="status"></div>
+    <hr />
+    <label for="cvPdf">Or choose a PDF (max 5MB)</label>
+    <input id="cvPdf" type="file" accept=".pdf,application/pdf" />
+    <button id="pdfButton" onclick="uploadPDF()">Upload PDF</button>
+    <div id="pdfStatus" class="status" role="status"></div>
   </div>
 
   <div class="card">
@@ -46,6 +55,36 @@
       })
       const data = await res.json()
       status.textContent = res.ok ? `Saved ${data.totalChunks} chunks.` : data.error
+    }
+
+    async function uploadPDF() {
+      const file = document.getElementById("cvPdf").files[0]
+      const status = document.getElementById("pdfStatus")
+      const button = document.getElementById("pdfButton")
+      const show = (message, isError = false) => {
+        status.textContent = message
+        status.classList.toggle("error", isError)
+      }
+
+      if (!file) return show("Choose a PDF file first.", true)
+      if (!file.name.toLowerCase().endsWith(".pdf")) return show("Only PDF files are accepted.", true)
+      if (file.size > 5 * 1024 * 1024) return show("PDF must be 5MB or smaller.", true)
+
+      const form = new FormData()
+      form.append("cv", file)
+      show("Uploading...")
+      button.disabled = true
+
+      try {
+        const res = await fetch("/upload-cv-pdf", { method: "POST", body: form })
+        const data = await res.json()
+        if (res.ok) show(`Saved ${data.totalChunks} chunks.`)
+        else show(data.error, true)
+      } catch {
+        show("Upload failed. Check that the server is running.", true)
+      } finally {
+        button.disabled = false
+      }
     }
 
     async function askCV() {

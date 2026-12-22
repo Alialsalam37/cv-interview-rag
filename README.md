@@ -11,6 +11,7 @@ A full-stack Node.js and Express RAG (Retrieval-Augmented Generation) web app th
 
 ## Endpoints
 - `POST /upload-cv` — chunks the CV text, generates embeddings, and saves them to `chunks.json`.
+- `POST /upload-cv-pdf` — accepts a PDF (multipart field `cv`, max 5MB), extracts its text, and processes it the same way. Scanned or image-only PDFs are not supported (no OCR).
 - `POST /ask-cv` — embeds the question, retrieves top matching CV chunks, and returns a grounded Gemini answer with sources.
 
 ## Run Locally
