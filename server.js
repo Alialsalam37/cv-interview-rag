@@ -10,7 +10,8 @@ import { uploadPdf, extractPdfText } from "./pdf.js"
 
 
 const app = express()
-const PORT = 3000
+const PORT = process.env.PORT || 3000
+const NO_CV = "No CV uploaded yet. Please upload a CV first."
 app.use(express.json())
 app.use(express.static("public"))
 
@@ -33,6 +34,10 @@ async function processCv(text) {
     chunks: rawChunks
   }
 }
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" })
+})
 
 app.post("/upload-cv", async (req, res) => {
   const cv = req.body?.text
@@ -57,9 +62,12 @@ app.post("/upload-cv-pdf", uploadPdf, async (req, res) => {
 })
 
 app.post("/ask-cv", async (req, res) => {
-  const question = req.body.question
-  if (!question || cvChunks.length === 0) {
-    return res.status(400).json({ error: "question not found or cvChunks is empty" })
+  const question = req.body?.question
+  if (typeof question !== "string" || !question.trim()) {
+    return res.status(400).json({ error: "question is required" })
+  }
+  if (cvChunks.length === 0) {
+    return res.status(400).json({ error: NO_CV })
   }
 
   try {
@@ -74,8 +82,11 @@ app.post("/ask-cv", async (req, res) => {
 
 app.post("/search-cv", (req,res) => {
     const query = req.body?.query
-    if(typeof query !== "string" || !query.trim() || cvChunks.length === 0){
-        return res.status(400).json({ error: "query not found or cvChunks is empty" })
+    if(typeof query !== "string" || !query.trim()){
+        return res.status(400).json({ error: "query is required" })
+    }
+    if(cvChunks.length === 0){
+        return res.status(400).json({ error: NO_CV })
     }
 
     const resultQ =searchChunks(cvChunks.map((record) => record.chunk), query)
