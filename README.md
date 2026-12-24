@@ -1,5 +1,8 @@
 # CV Interview RAG Assistant
 
+## Live Demo
+https://cv-interview-rag.onrender.com/
+
 A full-stack Node.js and Express RAG (Retrieval-Augmented Generation) web app that lets users upload a CV, split it into overlapping chunks, generate vector embeddings with Gemini, and answer interview questions grounded in the CV with similarity scores and sources.
 
 ## Features

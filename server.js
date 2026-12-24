@@ -36,7 +36,7 @@ async function processCv(text) {
 }
 
 app.get("/health", (req, res) => {
-  res.json({ status: "ok" })
+  res.json({ status: "ok", project: "cv-interview-rag"})
 })
 
 app.post("/upload-cv", async (req, res) => {
